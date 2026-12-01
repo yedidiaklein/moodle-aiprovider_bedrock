@@ -100,6 +100,7 @@ We tested US and EU regions that provide models in Amazon Bedrock, including the
 
 ## Changelog
 
+- **2.0.2** – Don't send `temperature` to Claude models: newer ones (e.g. Claude Sonnet 4.6) reject it (ValidationException "temperature is deprecated for this model").
 - **2.0.1** – Show the AWS error (code and message) when a request fails, instead of a PHP TypeError on Moodle 5.x. Log the model used.
 - **2.0.0** – Moodle 5.0 – 5.3: provider instances, explain text action, IAM role via the AWS default credential chain, automatic migration of 4.5 settings.
 - **1.3.0** – Moodle 4.5: EC2 instance IAM role authentication.

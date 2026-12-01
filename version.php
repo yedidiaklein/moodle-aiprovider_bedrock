@@ -25,8 +25,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'aiprovider_bedrock';
-$plugin->release = '2.0.1';
-$plugin->version = 2026120101;
+$plugin->release = '2.0.2';
+$plugin->version = 2026120102;
 $plugin->requires = 2025041400; // Moodle 5.0.
 $plugin->supported = [500, 503];
 $plugin->maturity = MATURITY_STABLE;

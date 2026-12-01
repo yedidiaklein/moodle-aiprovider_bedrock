@@ -54,7 +54,6 @@ class process_generate_text extends abstract_processor {
         $params = [
             'anthropic_version' => 'bedrock-2023-05-31',
             'max_tokens' => 2048,
-            'temperature' => 0.7,
             'messages' => [
                 [
                     'role' => 'user',
