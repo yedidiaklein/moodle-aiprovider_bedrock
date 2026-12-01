@@ -18,6 +18,7 @@ namespace aiprovider_bedrock;
 
 use Aws\BedrockRuntime\BedrockRuntimeClient;
 use Aws\Credentials\CredentialProvider;
+use Aws\Exception\AwsException;
 use core\http_client;
 use core_ai\aiactions\responses\response_base;
 use core_ai\process_base;
@@ -125,12 +126,26 @@ abstract class abstract_processor extends process_base {
             ]);
 
             $response = json_decode($result->get('body')->getContents(), true);
-            return $this->handle_api_success($response);
+            $result = $this->handle_api_success($response);
+            if (!empty($result['success']) && empty($result['model'])) {
+                // Moodle 5.x logs the model used for each AI action.
+                $result['model'] = $model;
+            }
+            return $result;
 
+        } catch (AwsException $e) {
+            // E.g. AccessDeniedException, ValidationException (bad model ID), ThrottlingException.
+            return [
+                'success' => false,
+                'errorcode' => $e->getStatusCode() ?: 500,
+                'error' => $e->getAwsErrorCode() ?: get_class($e),
+                'errormessage' => $e->getAwsErrorMessage() ?: $e->getMessage(),
+            ];
         } catch (\Exception $e) {
             return [
                 'success' => false,
-                'errorcode' => $e->getCode() ?: 500,
+                'errorcode' => (int) $e->getCode() ?: 500,
+                'error' => get_class($e),
                 'errormessage' => $e->getMessage(),
             ];
         }
@@ -146,6 +161,7 @@ abstract class abstract_processor extends process_base {
         return [
             'success' => false,
             'errorcode' => $errorinfo['code'] ?? 500,
+            'error' => (string) ($errorinfo['error'] ?? 'error'),
             'errormessage' => $errorinfo['message'] ?? get_string('error:unknownerror', 'aiprovider_bedrock'),
         ];
     }

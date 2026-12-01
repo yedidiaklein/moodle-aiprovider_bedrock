@@ -271,6 +271,7 @@ class process_generate_image extends abstract_processor {
             return [
                 'success' => false,
                 'errorcode' => 500,
+                'error' => get_class($e),
                 'errormessage' => get_string('error:failedprocessimage', 'aiprovider_bedrock', $e->getMessage()),
             ];
         }
