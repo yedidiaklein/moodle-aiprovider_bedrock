@@ -1,5 +1,5 @@
 # Amazon Bedrock API Provider
-The Amazon Bedrock API Provider is the [Amazon Bedrock](https://aws.amazon.com/bedrock/) Moodle [AI subsystem](https://docs.moodle.org/405/en/AI_subsystem) provider, thus enabling the usage of Amazon Bedrock API on AWS and leveraging the multiple AI models it offers, including Anthropic [Claude](https://www.anthropic.com/claude).
+The Amazon Bedrock API Provider is the [Amazon Bedrock](https://aws.amazon.com/bedrock/) Moodle [AI subsystem](https://docs.moodle.org/503/en/AI_subsystem) provider, thus enabling the usage of Amazon Bedrock API on AWS and leveraging the multiple AI models it offers, including Anthropic [Claude](https://www.anthropic.com/claude).
 
 by [Meeple](https://www.meeplesrl.it/)
 
@@ -12,9 +12,13 @@ Amazon Bedrock offers significant advantages for European universities seeking t
 ## Installation
 
 To install this AI provider you can download the ZIP file and install from *Administration > Site administration > Plugins > Install plugins*, or you can unzip it in the `ai/provider` folder.
-This provider requires Moodle LMS 4.5, the first version to include the AI subsystem.
+This branch (`MOODLE_503_STABLE`, release 2.x) is for Moodle LMS 5.0 - 5.3, which use AI provider *instances*. For Moodle 4.5 use the `main` branch (release 1.x).
 
-By default, you must provide an AWS Access Key and Secret Access Key for an AWS user with the proper permissions to use Amazon Bedrock in your AWS account. Alternatively, enable **Use the EC2 instance IAM role** to authenticate with the role attached to the EC2 instance running Moodle. In this mode, the plugin retrieves credentials from the EC2 instance metadata service, so no access keys are needed. Ensure the role grants permission to invoke the configured Bedrock models, and that the EC2 instance can access its metadata service.
+After installing, create an instance in *Site administration > General > AI > AI providers > Create a new provider instance* and choose **Amazon Bedrock API provider**. When upgrading a site from Moodle 4.5, the existing plugin settings are converted into a provider instance automatically.
+
+By default, you must provide an AWS Access Key and Secret Access Key for an AWS user with the proper permissions to use Amazon Bedrock in your AWS account. Alternatively, enable **Use the EC2 instance IAM role** to authenticate with the AWS default credential chain: the role attached to the EC2 instance running Moodle (instance profile), an ECS/EKS task role or the AWS environment variables. No access keys are stored in Moodle in this mode. Ensure the role grants `bedrock:InvokeModel` for the configured models, and that the EC2 instance can reach its metadata service (IMDSv2, hop limit 2 when Moodle runs in a container).
+
+Rate limits are set per instance on the same form. The model and system instruction of each action (generate text, summarise text, explain text, generate image) are set in the instance's action settings.
 
 Please remember to enable the models from *Bedrock configurations > Model access* in the selected region.
 

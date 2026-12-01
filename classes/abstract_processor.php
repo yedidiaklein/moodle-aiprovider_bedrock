@@ -39,31 +39,44 @@ abstract class abstract_processor extends process_base {
      * @return BedrockRuntimeClient
      */
     protected function get_bedrock_client(): BedrockRuntimeClient {
-        $region = get_config('aiprovider_bedrock', 'region');
+        $config = $this->provider->config;
+        $region = $config['region'] ?? '';
 
-        $config = [
+        $clientconfig = [
             'version' => 'latest',
             'region' => $region,
         ];
 
-        if (get_config('aiprovider_bedrock', 'useiamrole')) {
-            $config['credentials'] = CredentialProvider::instanceProfile();
+        if (!empty($config['useiamrole'])) {
+            // AWS default credential chain: EC2 instance profile (IAM role), ECS/EKS task role or environment.
+            $clientconfig['credentials'] = CredentialProvider::defaultProvider();
         } else {
-            $config['credentials'] = [
-                'key' => get_config('aiprovider_bedrock', 'accesskeyid'),
-                'secret' => get_config('aiprovider_bedrock', 'secretaccesskey'),
+            $clientconfig['credentials'] = [
+                'key' => $config['accesskeyid'] ?? '',
+                'secret' => $config['secretaccesskey'] ?? '',
             ];
         }
 
-        return new BedrockRuntimeClient($config);
+        return new BedrockRuntimeClient($clientconfig);
     }
 
     /**
-     * Get the name of the model to use.
+     * Get the model (Bedrock model ID or inference profile ID) configured for this action.
      *
      * @return string
      */
-    abstract protected function get_model(): string;
+    protected function get_model(): string {
+        return $this->get_action_settings()['model'] ?? '';
+    }
+
+    /**
+     * Get the settings of this action in this provider instance.
+     *
+     * @return array
+     */
+    protected function get_action_settings(): array {
+        return $this->provider->actionconfig[$this->action::class]['settings'] ?? [];
+    }
 
     /**
      * Get the system instructions.
@@ -71,7 +84,7 @@ abstract class abstract_processor extends process_base {
      * @return string
      */
     protected function get_system_instruction(): string {
-        return $this->action::get_system_instruction();
+        return $this->get_action_settings()['systeminstruction'] ?? $this->action::get_system_instruction();
     }
 
     /**

@@ -25,15 +25,6 @@ namespace aiprovider_bedrock;
  */
 class process_generate_image extends abstract_processor {
     /**
-     * Get the model ID from settings.
-     *
-     * @return string The model ID (amazon.nova-canvas-v1:0, stability.stable-diffusion-xl-v1)
-     */
-    protected function get_model(): string {
-        return get_config('aiprovider_bedrock', 'action_generate_image_model');
-    }
-
-    /**
      * Determine the model provider from the model ID.
      *
      * @return string The provider name (stability, amazon, etc.)

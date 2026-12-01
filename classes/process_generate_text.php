@@ -25,24 +25,6 @@ namespace aiprovider_bedrock;
  */
 class process_generate_text extends abstract_processor {
     /**
-     * Get model ID from settings.
-     *
-     * @return string Amazon Bedrock model ID
-     */
-    protected function get_model(): string {
-        return get_config('aiprovider_bedrock', 'action_generate_text_model');
-    }
-
-    /**
-     * Get system instructions from settings.
-     *
-     * @return string Model system instructions prompt
-     */
-    protected function get_system_instruction(): string {
-        return get_config('aiprovider_bedrock', 'action_generate_text_systeminstruction');
-    }
-
-    /**
      * Determine if the selected model is from Anthropic (Claude).
      *
      * @return bool
