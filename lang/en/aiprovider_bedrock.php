@@ -38,6 +38,7 @@ $string['enableglobalratelimit'] = 'Set site-wide rate limit';
 $string['enableglobalratelimit_desc'] = 'Limit the number of requests that the Amazon Bedrock API provider can receive across the entire site every hour.';
 $string['enableuserratelimit'] = 'Set user rate limit';
 $string['enableuserratelimit_desc'] = 'Limit the number of requests each user can make to the Amazon Bedrock API provider every hour.';
+$string['error:emptyresponse'] = 'Amazon Bedrock returned no text. Response: {$a}';
 $string['error:failedprocessimage'] = 'Failed to process image: {$a}';
 $string['error:globalratelimitexceeded'] = 'Global rate limit exceeded';
 $string['error:noimagedata'] = 'No image data found in the response';

@@ -64,6 +64,11 @@ We tested US and EU regions that provide models in Amazon Bedrock, including the
 
 **Note**: text generation and summarisation actions use a default `max_tokens` of **2048**. This can be raised up to 16,384 for Claude Sonnet 4.x models if longer responses are needed (requires editing the source).
 
+## Changelog
+
+- **1.3.1** – Don't send `temperature` to Claude models (newer ones such as Claude Sonnet 4.6 reject it); read every text block of the Claude reply; report an empty or unreadable reply as an error with the start of the raw response.
+- **1.3.0** – EC2 instance IAM role authentication.
+
 ## License
 
 2025 Meeple srl [https://www.meeplesrl.it](https://www.meeplesrl.it/)
