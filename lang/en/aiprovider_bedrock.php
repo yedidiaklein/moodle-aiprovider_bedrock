@@ -38,6 +38,7 @@ $string['action:summarise_text:model'] = 'AI model';
 $string['action:summarise_text:model_help'] = 'The model used to summarise the provided text.';
 $string['action:summarise_text:systeminstruction'] = 'System instruction';
 $string['action:summarise_text:systeminstruction_help'] = 'This instruction is sent to the AI model along with the user\'s prompt. Editing this instruction is not recommended unless absolutely required.';
+$string['error:emptyresponse'] = 'Amazon Bedrock returned no text. Response: {$a}';
 $string['error:failedprocessimage'] = 'Failed to process image: {$a}';
 $string['error:noimagedata'] = 'No image data found in the response';
 $string['error:unknownerror'] = 'Unknown error';

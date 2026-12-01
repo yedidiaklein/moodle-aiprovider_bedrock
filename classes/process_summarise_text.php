@@ -160,11 +160,29 @@ class process_summarise_text extends abstract_processor {
             $stopreason = 'length';
         }
 
+        // Join all text blocks; the reply can contain other blocks (e.g. thinking) before the text.
+        $text = '';
+        foreach ($response['content'] ?? [] as $block) {
+            if (($block['type'] ?? 'text') === 'text' && isset($block['text'])) {
+                $text .= $block['text'];
+            }
+        }
+        if (trim($text) === '') {
+            $raw = json_encode($response, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            return [
+                'success' => false,
+                'errorcode' => 502,
+                'error' => 'emptyresponse',
+                'errormessage' => get_string('error:emptyresponse', 'aiprovider_bedrock',
+                    \core_text::substr((string) $raw, 0, 500)),
+            ];
+        }
+
         return [
             'success' => true,
             'id' => $response['id'] ?? uniqid('bedrock_'),
-            'fingerprint' => $stopreason,
-            'generatedcontent' => $response['content'][0]['text'] ?? '',
+            'fingerprint' => $response['model'] ?? $this->get_model(),
+            'generatedcontent' => $text,
             'finishreason' => $stopreason,
             'prompttokens' => $response['usage']['input_tokens'] ?? 0,
             'completiontokens' => $response['usage']['output_tokens'] ?? 0,

@@ -125,7 +125,18 @@ abstract class abstract_processor extends process_base {
                 'accept' => 'application/json',
             ]);
 
-            $response = json_decode($result->get('body')->getContents(), true);
+            // Cast the stream to string: it rewinds first, unlike getContents().
+            $body = (string) $result->get('body');
+            $response = json_decode($body, true);
+            if (!is_array($response)) {
+                return [
+                    'success' => false,
+                    'errorcode' => 502,
+                    'error' => 'invalidresponse',
+                    'errormessage' => get_string('error:emptyresponse', 'aiprovider_bedrock',
+                        \core_text::substr($body, 0, 500)),
+                ];
+            }
             $result = $this->handle_api_success($response);
             if (!empty($result['success']) && empty($result['model'])) {
                 // Moodle 5.x logs the model used for each AI action.
