@@ -3,6 +3,8 @@ The Amazon Bedrock API Provider is the [Amazon Bedrock](https://aws.amazon.com/b
 
 by [Meeple](https://www.meeplesrl.it/)
 
+> **Moodle 5.0 – 5.3**: use the [`MOODLE_503_STABLE`](https://github.com/yedidiaklein/moodle-aiprovider_bedrock/tree/MOODLE_503_STABLE) branch (release 2.x). This `main` branch (release 1.x) is for Moodle 4.5 only; Moodle 5.0 changed the AI subsystem to provider instances, so 1.x does not install on 5.x.
+
 **Please note**: you do need a paid subscription with AWS in order to connect this service with Moodle.
 
 ## Why Amazon Bedrock?
@@ -22,7 +24,7 @@ You need to provide the AWS region and the [models](https://docs.aws.amazon.com/
 
 ![main settings](https://github.com/user-attachments/assets/7de1082f-ad7d-405f-a4c7-da30d206b1fe)
 
-## Tested models with version 1.2.0
+## Tested models
 
 Amazon Bedrock [Foundation models](https://docs.aws.amazon.com/bedrock/latest/userguide/models-regions.html) need to be enabled from Bedrock console.
 
