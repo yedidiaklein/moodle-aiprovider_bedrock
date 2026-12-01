@@ -3,6 +3,15 @@ The Amazon Bedrock API Provider is the [Amazon Bedrock](https://aws.amazon.com/b
 
 by [Meeple](https://www.meeplesrl.it/)
 
+## Versions
+
+| Moodle | Branch | Plugin release |
+|---|---|---|
+| 5.0 – 5.3 | `MOODLE_503_STABLE` (this branch) | 2.x |
+| 4.5 | `main` | 1.x |
+
+Moodle 5.0 changed the AI subsystem to provider *instances*, so the 1.x releases do not install on Moodle 5.x.
+
 **Please note**: you do need a paid subscription with AWS in order to connect this service with Moodle.
 
 ## Why Amazon Bedrock?
@@ -11,14 +20,37 @@ Amazon Bedrock offers significant advantages for European universities seeking t
 
 ## Installation
 
-To install this AI provider you can download the ZIP file and install from *Administration > Site administration > Plugins > Install plugins*, or you can unzip it in the `ai/provider` folder.
-This branch (`MOODLE_503_STABLE`, release 2.x) is for Moodle LMS 5.0 - 5.3, which use AI provider *instances*. For Moodle 4.5 use the `main` branch (release 1.x).
+Unzip the plugin into `ai/provider/bedrock` (`public/ai/provider/bedrock` on Moodle 5.1+), or install the ZIP from *Site administration > Plugins > Install plugins*, then complete the upgrade from *Site administration > Notifications*.
 
-After installing, create an instance in *Site administration > General > AI > AI providers > Create a new provider instance* and choose **Amazon Bedrock API provider**. When upgrading a site from Moodle 4.5, the existing plugin settings are converted into a provider instance automatically.
+Then create an instance in *Site administration > General > AI > AI providers > Create a new provider instance* and choose **Amazon Bedrock API provider**. When upgrading a site from Moodle 4.5, the existing plugin settings are converted into a provider instance automatically.
 
-By default, you must provide an AWS Access Key and Secret Access Key for an AWS user with the proper permissions to use Amazon Bedrock in your AWS account. Alternatively, enable **Use the EC2 instance IAM role** to authenticate with the AWS default credential chain: the role attached to the EC2 instance running Moodle (instance profile), an ECS/EKS task role or the AWS environment variables. No access keys are stored in Moodle in this mode. Ensure the role grants `bedrock:InvokeModel` for the configured models, and that the EC2 instance can reach its metadata service (IMDSv2, hop limit 2 when Moodle runs in a container).
+### Authentication
 
-Rate limits are set per instance on the same form. The model and system instruction of each action (generate text, summarise text, explain text, generate image) are set in the instance's action settings.
+- **Access key and secret** (default): the key of an IAM user allowed to invoke the Bedrock models.
+- **Use the EC2 instance IAM role**: no keys are stored in Moodle. The plugin uses the AWS default credential chain: the IAM role attached to the EC2 instance running Moodle (instance profile), an ECS/EKS task role, or the AWS environment variables. The EC2 instance must be able to reach its metadata service (IMDSv2; set the hop limit to 2 when Moodle runs in a container).
+
+Minimal IAM policy for the user or role:
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [{
+    "Effect": "Allow",
+    "Action": ["bedrock:InvokeModel"],
+    "Resource": [
+      "arn:aws:bedrock:*::foundation-model/*",
+      "arn:aws:bedrock:*:<account-id>:inference-profile/*"
+    ]
+  }]
+}
+```
+
+### Settings
+
+- **Instance**: authentication, AWS region, and optional site-wide / per-user rate limits.
+- **Actions** (generate text, summarise text, explain text, generate image): the model and the system instruction of each action, from the instance's action settings.
+
+The region must match the model: *eu.* inference profiles work only from EU regions (e.g. eu-west-1), *us.* profiles only from US regions.
 
 Please remember to enable the models from *Bedrock configurations > Model access* in the selected region.
 
@@ -26,7 +58,7 @@ You need to provide the AWS region and the [models](https://docs.aws.amazon.com/
 
 ![main settings](https://github.com/user-attachments/assets/7de1082f-ad7d-405f-a4c7-da30d206b1fe)
 
-## Tested models with version 1.2.0
+## Tested models
 
 Amazon Bedrock [Foundation models](https://docs.aws.amazon.com/bedrock/latest/userguide/models-regions.html) need to be enabled from Bedrock console.
 
@@ -65,6 +97,12 @@ We tested US and EU regions that provide models in Amazon Bedrock, including the
 **Note**: models starting with *us.* or *eu.* use a cross-region inference to increase throughput and improve resiliency by routing the model's requests across multiple AWS Regions during peak utilization bursts. In particular, with respect to GDPR compliance, *eu.* cross-region inference routes requests to European regions.
 
 **Note**: text generation and summarisation actions use a default `max_tokens` of **2048**. This can be raised up to 16,384 for Claude Sonnet 4.x models if longer responses are needed (requires editing the source).
+
+## Changelog
+
+- **2.0.1** – Show the AWS error (code and message) when a request fails, instead of a PHP TypeError on Moodle 5.x. Log the model used.
+- **2.0.0** – Moodle 5.0 – 5.3: provider instances, explain text action, IAM role via the AWS default credential chain, automatic migration of 4.5 settings.
+- **1.3.0** – Moodle 4.5: EC2 instance IAM role authentication.
 
 ## License
 
